@@ -26,7 +26,7 @@ It needs Node 22 or newer. MP4 also needs [ffmpeg](https://ffmpeg.org) (`brew in
 
 Then ask for something like *"Make a video of my change to `src/cart.ts`"*.
 
-Running `npx keydiffs` in a terminal looks like it hangs. It's waiting for an agent.
+Running `npx keydiffs` in a terminal only shows these steps. It's your agent that starts the server.
 
 ## Tools
 

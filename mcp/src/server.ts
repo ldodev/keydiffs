@@ -11,6 +11,7 @@ import { makeCanvas } from "./canvas";
 import { compose, input, type Input } from "./diff";
 import { createPainter, encodeGif, encodeMp4 } from "./encode";
 import { expandHome } from "./home";
+import { SETUP } from "./setup";
 import playerHtml from "virtual:player";
 
 const PLAYER = "ui://keydiffs/player.html";
@@ -102,7 +103,7 @@ async function render(args: Input & { format: "mp4" | "gif"; size: "small" | "me
   };
 }
 
-const handle = serveStdio(() => {
+function createServer() {
   const server = new McpServer({ name: "keydiffs", version: VERSION }, {
     instructions: "Turns a code change into a short video or GIF of the old code morphing into the new. Under 30 lines a side reads best.",
   });
@@ -143,6 +144,12 @@ const handle = serveStdio(() => {
   }));
 
   return server;
-});
+}
 
-process.on("SIGINT", () => void handle.close());
+// Apps talk to this through a pipe, so a terminal means a person ran it.
+if (process.stdin.isTTY) {
+  console.log(SETUP);
+} else {
+  const handle = serveStdio(createServer);
+  process.on("SIGINT", () => void handle.close());
+}

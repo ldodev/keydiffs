@@ -39,6 +39,13 @@ after(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("shows how to set it up when a person runs it", () => {
+  const terminal = "data:text/javascript,process.stdin.isTTY = true";
+  const { stdout, status } = spawnSync(process.execPath, ["--import", terminal, SERVER], { encoding: "utf8", timeout: 10_000 });
+  assert.equal(status, 0);
+  assert.match(stdout, /claude mcp add .*keydiffs/);
+});
+
 test("lists its tools to current and older clients", async () => {
   const old = await connect({}, "legacy");
   for (const c of [client, old]) {
