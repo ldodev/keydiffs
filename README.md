@@ -4,7 +4,7 @@ Turn a code diff into a video. Paste your code before and after, pick a theme, a
 
 ![Demo](docs/demo.gif)
 
-**[Open the app](https://keydiffs.com)** · **[Read the docs](https://docs.keydiffs.com)**
+**[Open the app](https://keydiffs.com)** · **[Read the docs](https://keydiffs.com/docs)**
 
 It's free and has no backend. Highlighting, animation and encoding all run in the browser, so code never leaves the page.
 
@@ -28,7 +28,7 @@ Use `Ctrl` instead of `⌘` on Windows and Linux.
 
 ## Using it from an agent
 
-`mcp/` holds an MCP server that lets AI agents make the same videos and GIFs. See [the docs](https://docs.keydiffs.com/agents/overview) or [its README](mcp/README.md).
+`mcp/` holds an MCP server that lets AI agents make the same videos and GIFs. See [the docs](https://keydiffs.com/docs/agents/overview) or [its README](mcp/README.md).
 
 ## Running it
 
@@ -44,7 +44,7 @@ npm run dev
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint |
 
-Set `NEXT_PUBLIC_SITE_URL=https://keydiffs.com` when you deploy, so social cards get absolute links.
+Social cards link to `https://keydiffs.com`. If you deploy it somewhere else, set `NEXT_PUBLIC_SITE_URL` to that address when you build.
 
 ## How it works
 

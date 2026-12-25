@@ -275,7 +275,7 @@ function Workspace({ live }: { live: boolean }) {
             <Links />
             <Examples onPick={loadSample} />
             <a
-              href="https://docs.keydiffs.com"
+              href="https://keydiffs.com/docs"
               target="_blank"
               rel="noreferrer"
               className="hidden h-9 items-center rounded-[10px] px-3 font-medium text-soft transition-colors hover:bg-hover hover:text-ink sm:flex"
