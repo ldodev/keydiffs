@@ -156,6 +156,17 @@
   }
 }
 
+/* Once on load, so the arcs around the face say hello on phones too. */
+.arcs {
+  animation: arcs-in 900ms 400ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes arcs-in {
+  from {
+    opacity: 0;
+    transform: rotate(-180deg);
+  }
+}
+
 /* Changing theme or frame cross-fades the whole app at once. */
 ::view-transition {
   pointer-events: none;

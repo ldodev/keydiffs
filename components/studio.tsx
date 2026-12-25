@@ -20,6 +20,7 @@ import { buildScene, forgetMetrics, type Backdrop, type Scene } from "@/lib/scen
 import { getTheme, type ThemeId } from "@/lib/themes";
 import { Dock } from "./dock";
 import { ExportButton } from "./export-button";
+import { Links } from "./links";
 import { Logo } from "./logo";
 import { Stage } from "./stage";
 import { Timeline } from "./timeline";
@@ -270,7 +271,8 @@ function Workspace({ live }: { live: boolean }) {
           <Logo />
           <h1 className="text-[17px] font-semibold tracking-[-0.02em]">KeyDiffs</h1>
           <p className="mt-0.5 ml-1.5 hidden text-soft md:block">Turn a code diff into a video</p>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <Links />
             <Examples onPick={loadSample} />
             <a
               href="https://docs.keydiffs.com"
