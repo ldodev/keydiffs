@@ -8,7 +8,7 @@ const description =
   "Paste your code before and after, pick a theme, and export a smooth MP4 or GIF of one morphing into the other. Free, and it all runs in your browser.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://keydiffs.com"),
   title,
   description,
   applicationName: "KeyDiffs",
