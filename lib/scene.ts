@@ -1,4 +1,5 @@
 import { morph, toUnits, type Morph, type Token } from "./morph";
+import type { Picture } from "./picture";
 import type { EasingId } from "./timeline";
 import type { ThemeId } from "./themes";
 
@@ -14,10 +15,31 @@ export type FrameId = keyof typeof FRAMES;
 export const isFrameId = (id: unknown): id is FrameId =>
   typeof id === "string" && Object.hasOwn(FRAMES, id);
 
-export const BACKDROPS = { pleats: "Pleats", glow: "Glow", plain: "Plain" } as const;
+/** The first three come from the theme, the rest from the user. */
+export const BACKDROPS = {
+  pleats: "Pleats",
+  glow: "Glow",
+  plain: "Plain",
+  color: "Colour",
+  gradient: "Gradient",
+  image: "Image",
+} as const;
 export type BackdropId = keyof typeof BACKDROPS;
 export const isBackdropId = (id: unknown): id is BackdropId =>
   typeof id === "string" && Object.hasOwn(BACKDROPS, id);
+
+export type Backdrop =
+  | { style: "pleats" | "glow" | "plain" }
+  | { style: "color"; color: string }
+  | { style: "gradient"; from: string; to: string }
+  | { style: "image"; picture: Picture };
+
+/** The centred part of a `w` by `h` picture that fills a `toW` by `toH` box. */
+export function cover(w: number, h: number, toW: number, toH: number) {
+  const zoom = Math.max(toW / w, toH / h);
+  const crop = { w: toW / zoom, h: toH / zoom };
+  return { x: (w - crop.w) / 2, y: (h - crop.h) / 2, ...crop };
+}
 
 /** A diff highlight: a block of whole lines, or the words that changed on one. */
 export type Mark = { line: number; lines: number; from: number; to: number; whole: boolean };
@@ -28,7 +50,7 @@ export type Thread = { from: number | null; to: number | null; color: string };
 export type Scene = {
   frame: { w: number; h: number };
   theme: ThemeId;
-  backdrop: BackdropId;
+  backdrop: Backdrop;
   easing: EasingId;
   fg: string;
   bg: string;
@@ -57,7 +79,7 @@ export type SceneInput = {
   after: Token[][];
   frame: FrameId;
   theme: ThemeId;
-  backdrop: BackdropId;
+  backdrop: Backdrop;
   easing: EasingId;
   fg: string;
   bg: string;

@@ -45,3 +45,12 @@ export function legible(color: string, fg: string, bg: string, floor = 3) {
   }
   return fg;
 }
+
+/** Tidies a typed or pasted colour to `#rrggbb`, or null if it isn't one yet. */
+export function parseHex(text: unknown) {
+  if (typeof text !== "string") return null;
+  const hex = text.trim().replace(/^#/, "").toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(hex)) return `#${hex}`;
+  if (/^[0-9a-f]{3}$/.test(hex)) return `#${[...hex].map((c) => c + c).join("")}`;
+  return null;
+}

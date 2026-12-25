@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cleanCode } from "../clean";
+import { parseHex } from "../color";
 import { detectLanguage } from "../detect";
 import { languageFromFilename } from "../languages";
 import { countChanges, morph, toUnits, type Morph } from "../morph";
 import { SAMPLES } from "../samples";
+import { cover } from "../scene";
 import { EASINGS, stateAt, totalDuration } from "../timeline";
 
 const plain = { color: "#fff", italic: false, bold: false };
@@ -92,7 +94,7 @@ test("recognises the language of every sample from its code alone", () => {
 test("recognises other common languages", () => {
   const cases = {
     go: 'package main\n\nfunc main() {\n\tfmt.Println("hi")\n}',
-    json: '{ "name": "abracadiff" }',
+    json: '{ "name": "keydiffs" }',
     sql: "SELECT id FROM users WHERE active = true",
     bash: "npm install shiki\ncd app",
     yaml: "name: CI\non:\n  push:\n    branches: [main]",
@@ -147,4 +149,15 @@ test("a looped clip ends where it began", () => {
   const timing = { hold: 1, morph: 1.2, loopBack: true };
   assert.equal(stateAt(0, timing).p, 0);
   assert.ok(stateAt(totalDuration(timing) - 1e-6, timing).p < 1e-4);
+});
+
+test("hex codes are tidied, and half-typed ones are refused", () => {
+  assert.equal(parseHex(" #FF8A4C "), "#ff8a4c");
+  assert.equal(parseHex("0af"), "#00aaff");
+  for (const bad of ["", "#ff8a", "#ggg", "red", null, 123456]) assert.equal(parseHex(bad), null);
+});
+
+test("a backdrop image fills the frame, centred, without stretching", () => {
+  assert.deepEqual(cover(4000, 1000, 1000, 1000), { x: 1500, y: 0, w: 1000, h: 1000 });
+  assert.deepEqual(cover(100, 400, 200, 200), { x: 0, y: 150, w: 100, h: 100 });
 });

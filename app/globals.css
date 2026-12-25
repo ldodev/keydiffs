@@ -160,6 +160,18 @@
 ::view-transition {
   pointer-events: none;
 }
+/* The stage is lifted out of the page while it fades, which would put it over
+   an open panel. So the panel is lifted too, and stays put rather than fading. */
+.pop[data-state="open"] {
+  view-transition-name: panel;
+}
+::view-transition-group(panel),
+::view-transition-new(panel) {
+  animation: none;
+}
+::view-transition-old(panel) {
+  display: none;
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 320ms;

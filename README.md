@@ -1,4 +1,4 @@
-# Abracadiff
+# KeyDiffs
 
 Turn a code diff into a video. Paste your code before and after, pick a theme, and export a smooth MP4 or GIF of one morphing into the other.
 
@@ -12,7 +12,7 @@ It's free and has no backend. Highlighting, animation and encoding all run in th
 2. Paste your **After** code. It plays.
 3. Press **Export**.
 
-You can also click the code at any time and edit it in place.
+You can also click the code at any time and edit it in place. **Style** changes the font and the backdrop, which can be your own colour, gradient or image.
 
 | Shortcut | What it does |
 | --- | --- |
@@ -23,6 +23,10 @@ You can also click the code at any time and edit it in place.
 | `Esc` | Leave the code |
 
 Use `Ctrl` instead of `⌘` on Windows and Linux.
+
+## Using it from an agent
+
+`mcp/` holds an MCP server that lets AI agents make the same videos and GIFs. See [its README](mcp/README.md).
 
 ## Running it
 
@@ -38,7 +42,7 @@ npm run dev
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint |
 
-Set `NEXT_PUBLIC_SITE_URL` when you deploy, so social cards get absolute links.
+Set `NEXT_PUBLIC_SITE_URL=https://keydiffs.com` when you deploy, so social cards get absolute links.
 
 ## How it works
 
@@ -49,6 +53,7 @@ Set `NEXT_PUBLIC_SITE_URL` when you deploy, so social cards get absolute links.
 | `lib/timeline.ts` | Easing, and what happens when |
 | `lib/render.ts` | Draws one frame to a canvas |
 | `lib/export.ts` | Feeds frames to the MP4 encoder ([Mediabunny](https://mediabunny.dev), WebCodecs) or the GIF worker |
+| `lib/gif.ts` | Encodes GIFs, for the worker and the MCP server |
 | `lib/player.ts` | The clock, kept outside React |
 | `components/stage.tsx` | The preview, with real text fields laid over it |
 

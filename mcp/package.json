@@ -1,0 +1,33 @@
+{
+  "name": "keydiffs",
+  "version": "0.1.0",
+  "description": "An MCP server that turns a code diff into a video of the old code morphing into the new",
+  "keywords": ["mcp", "mcp-server", "diff", "code", "video", "gif"],
+  "type": "module",
+  "bin": { "keydiffs": "dist/server.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc",
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "prepack": "tsc && node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/fira-code": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "skia-canvas": "^4.0.2"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@types/node": "^22",
+    "esbuild": "^0.28.2",
+    "typescript": "^5",
+    "zod": "^4.6.7"
+  }
+}

@@ -58,7 +58,7 @@ export function ExportButton({ scene, timing, open, onOpenChange, onStart }: Pro
         },
       });
       const base = scene.filename.replace(/\.\w+$/, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "");
-      const name = `${base || "abracadiff"}.${result.ext}`;
+      const name = `${base || "keydiffs"}.${result.ext}`;
       download(result.blob, name);
       setJob({ status: "done", result, name, url: URL.createObjectURL(result.blob) });
       onOpenChange(true);

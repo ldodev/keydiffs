@@ -27,6 +27,12 @@ export function sizeFor(scene: Pick<Scene, "frame">, format: Format, size: SizeI
   return { width: even(scene.frame.w), height: even(scene.frame.h), scale };
 }
 
+/**
+ * One palette for the whole GIF, picked from its most different moments.
+ * A palette per frame would make the background flicker.
+ */
+export const PALETTE_MOMENTS: RenderState[] = [BEFORE, { p: 0.02, del: 1, add: 0 }, { p: 0.9, del: 0, add: 1 }, AFTER];
+
 type Job = {
   scene: Scene;
   timing: Timing;
@@ -61,7 +67,7 @@ function createPainter({ scene, size }: Job, format: Format) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d", { willReadFrequently: format === "gif", alpha: false })!;
-  const backdrop = getBackdrop(scene.theme, scene.backdrop, width, height, format === "mp4");
+  const backdrop = getBackdrop(scene, width, height, format === "mp4");
   const paint = (state: RenderState) => renderScene(ctx, scene, state, scale, backdrop);
   return { canvas, ctx, width, height, paint };
 }
@@ -131,10 +137,7 @@ async function exportGif(job: Job): Promise<Result> {
     });
 
   try {
-    // One palette for the whole clip, picked from its most different moments.
-    // A palette per frame would make the background flicker.
-    const moments: RenderState[] = [BEFORE, { p: 0.02, del: 1, add: 0 }, { p: 0.9, del: 0, add: 1 }, AFTER];
-    const shots = moments.map((state) => {
+    const shots = PALETTE_MOMENTS.map((state) => {
       paint(state);
       return new Uint8Array(grab());
     });

@@ -1,4 +1,5 @@
-import { isFontId, type FontId } from "./fonts";
+import { parseHex } from "./color";
+import { isFontId, type FontId } from "./font-names";
 import { isLangId, type LangId } from "./languages";
 import type { Side } from "./player";
 import { SAMPLES } from "./samples";
@@ -23,6 +24,10 @@ export type Look = {
   theme: ThemeId;
   frame: FrameId;
   backdrop: BackdropId;
+  /** The user's own colours, kept while another backdrop is showing. */
+  color: string;
+  gradientFrom: string;
+  gradientTo: string;
   font: FontId;
   easing: EasingId;
   hold: number;
@@ -52,6 +57,9 @@ export const DEFAULTS: Saved = {
     theme: DEFAULT_THEME,
     frame: "wide",
     backdrop: "pleats",
+    color: "#5b5bd6",
+    gradientFrom: "#ff8a4c",
+    gradientTo: "#7a3cff",
     font: "jetbrains",
     easing: "smooth",
     hold: 1.2,
@@ -63,9 +71,9 @@ export const DEFAULTS: Saved = {
   },
 };
 
-const KEY = "abracadiff:1";
+const KEY = "keydiffs:1";
 /** Read by an inline script before first paint. See `app/layout.tsx`. */
-export const TINT_KEY = "abracadiff:tint";
+export const TINT_KEY = "keydiffs:tint";
 
 export function save(saved: Saved) {
   try {
@@ -102,6 +110,9 @@ export function restore(): Saved {
         theme: isThemeId(l.theme) ? l.theme : d.look.theme,
         frame: isFrameId(l.frame) ? l.frame : d.look.frame,
         backdrop: isBackdropId(l.backdrop) ? l.backdrop : d.look.backdrop,
+        color: parseHex(l.color) ?? d.look.color,
+        gradientFrom: parseHex(l.gradientFrom) ?? d.look.gradientFrom,
+        gradientTo: parseHex(l.gradientTo) ?? d.look.gradientTo,
         font: isFontId(l.font) ? l.font : d.look.font,
         easing: isEasingId(l.easing) ? l.easing : d.look.easing,
         hold: within(l.hold, LIMITS.hold, d.look.hold),

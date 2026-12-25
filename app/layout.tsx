@@ -3,7 +3,7 @@ import { ui } from "@/lib/fonts";
 import { TINT_KEY } from "@/lib/project";
 import "./globals.css";
 
-const title = "Abracadiff: turn a code diff into a video";
+const title = "KeyDiffs: turn a code diff into a video";
 const description =
   "Paste your code before and after, pick a theme, and export a smooth MP4 or GIF of one morphing into the other. Free, and it all runs in your browser.";
 
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title,
   description,
-  applicationName: "Abracadiff",
-  openGraph: { title, description, siteName: "Abracadiff", type: "website" },
+  applicationName: "KeyDiffs",
+  openGraph: { title, description, siteName: "KeyDiffs", type: "website" },
   twitter: { card: "summary_large_image", title, description },
 };
 

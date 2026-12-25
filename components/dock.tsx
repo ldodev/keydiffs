@@ -1,21 +1,27 @@
 "use client";
 
-import { SlidersHorizontalIcon, SourceCodeIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ImageAdd02Icon, SlidersHorizontalIcon, SourceCodeIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import clsx from "clsx";
 import { ToggleGroup } from "radix-ui";
-import { useEffect, useRef, type CSSProperties } from "react";
-import { CODE_FONTS, type FontId } from "@/lib/fonts";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { FontId } from "@/lib/font-names";
+import { CODE_FONTS } from "@/lib/fonts";
 import { getLanguage, LANGUAGES, type LangId } from "@/lib/languages";
+import type { Picture } from "@/lib/picture";
 import { LIMITS, type Look, type Project } from "@/lib/project";
 import { BACKDROPS, FRAMES, type BackdropId, type FrameId } from "@/lib/scene";
 import { THEMES, type Theme, type ThemeId } from "@/lib/themes";
 import { EASINGS, type EasingId } from "@/lib/timeline";
-import { Choices, DockButton, Field, Panel, PanelClose, Slider, Toggle, Tooltip } from "./ui";
+import { Choices, ColorInput, DockButton, Field, Panel, PanelClose, Slider, Toggle, Tooltip } from "./ui";
 
 type Props = {
   look: Look;
   onLook: (patch: Partial<Look>) => void;
+  /** The backdrop image, if there is one. */
+  picture: Picture | null;
+  /** Rejects if the file can't be read as an image. */
+  onImage: (file: File) => Promise<void>;
   lang: Project["lang"];
   detected: LangId;
   onLang: (lang: Project["lang"]) => void;
@@ -23,7 +29,7 @@ type Props = {
 
 const keys = <T extends string>(record: Record<T, unknown>) => Object.keys(record) as T[];
 
-export function Dock({ look, onLook, lang, detected, onLang }: Props) {
+export function Dock({ look, onLook, picture, onImage, lang, detected, onLang }: Props) {
   return (
     <div className="flex flex-col gap-2 p-2.5 lg:flex-row lg:items-center lg:gap-3">
       <ThemePicker value={look.theme} onChange={(theme) => onLook({ theme })} />
@@ -33,7 +39,7 @@ export function Dock({ look, onLook, lang, detected, onLang }: Props) {
         <div className="mx-1.5 h-6 w-px shrink-0 bg-line" />
         <LanguagePicker value={lang} detected={detected} onChange={onLang} />
         <MotionPicker look={look} onLook={onLook} />
-        <StylePicker look={look} onLook={onLook} />
+        <StylePicker look={look} onLook={onLook} picture={picture} onImage={onImage} />
       </div>
     </div>
   );
@@ -220,23 +226,99 @@ function MotionPicker({ look, onLook }: Pick<Props, "look" | "onLook">) {
   );
 }
 
-function StylePicker({ look, onLook }: Pick<Props, "look" | "onLook">) {
+type StyleProps = Pick<Props, "look" | "onLook" | "picture" | "onImage">;
+
+function BackdropPicker({ look, onLook, picture, onImage }: StyleProps) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  const open = async (file: File) => {
+    setFailed(false);
+    try {
+      await onImage(file);
+    } catch {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <Field label="Backdrop">
+      <div className="flex flex-col gap-2">
+        <Choices<BackdropId>
+          label="Backdrop"
+          columns={3}
+          value={look.backdrop}
+          onChange={(backdrop) => {
+            setFailed(false);
+            // Nothing to show yet, so ask for the image first.
+            if (backdrop === "image" && !picture) fileRef.current?.click();
+            else onLook({ backdrop });
+          }}
+          options={keys(BACKDROPS).map((id) => ({ id, content: BACKDROPS[id] }))}
+        />
+        {look.backdrop === "color" && (
+          <ColorInput label="Backdrop colour" value={look.color} onChange={(color) => onLook({ color })} />
+        )}
+        {look.backdrop === "gradient" && (
+          <div className="flex gap-2">
+            <ColorInput
+              label="Gradient start"
+              value={look.gradientFrom}
+              onChange={(gradientFrom) => onLook({ gradientFrom })}
+            />
+            <ColorInput label="Gradient end" value={look.gradientTo} onChange={(gradientTo) => onLook({ gradientTo })} />
+          </div>
+        )}
+        {look.backdrop === "image" && picture && (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="group flex h-10 items-center gap-2.5 rounded-xl bg-raised pr-3 pl-2 text-left"
+          >
+            <span
+              className="h-6 w-9 shrink-0 rounded-md bg-cover bg-center shadow-[inset_0_0_0_1px_rgb(127_127_127/0.35)]"
+              style={{ backgroundImage: `url(${picture.thumb})` }}
+            />
+            <span className="min-w-0 grow truncate">{picture.name}</span>
+            <span className="flex shrink-0 items-center gap-1.5 font-medium text-soft transition-colors group-hover:text-ink">
+              <HugeiconsIcon icon={ImageAdd02Icon} size={16} strokeWidth={1.8} />
+              Replace
+            </span>
+          </button>
+        )}
+        {failed && (
+          <p role="alert" className="rounded-xl bg-del/12 px-3 py-2 text-ink">
+            Couldn’t open that image. Try a PNG or JPEG.
+          </p>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          aria-label="Backdrop image"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            // Cleared so picking the same file again still counts as a change.
+            e.target.value = "";
+            if (file) void open(file);
+          }}
+        />
+      </div>
+    </Field>
+  );
+}
+
+function StylePicker({ look, onLook, picture, onImage }: StyleProps) {
   return (
     <Panel
-      className="w-[300px] p-4"
+      className="thin-scrollbar max-h-(--radix-popover-content-available-height) w-[300px] overflow-y-auto p-4"
       trigger={
         <DockButton icon={<HugeiconsIcon icon={SlidersHorizontalIcon} size={17} strokeWidth={1.8} />}>Style</DockButton>
       }
     >
       <div className="flex flex-col gap-5">
-        <Field label="Backdrop">
-          <Choices<BackdropId>
-            label="Backdrop"
-            value={look.backdrop}
-            onChange={(backdrop) => onLook({ backdrop })}
-            options={keys(BACKDROPS).map((id) => ({ id, content: BACKDROPS[id] }))}
-          />
-        </Field>
+        <BackdropPicker look={look} onLook={onLook} picture={picture} onImage={onImage} />
         <Field label="Font">
           <div role="group" aria-label="Font" className="-mx-1.5 flex flex-col">
             {keys(CODE_FONTS).map((id: FontId) => (

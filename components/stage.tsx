@@ -25,12 +25,21 @@ type Props = {
 
 /** Sharp enough for any screen without asking the GPU for a 5K canvas. */
 const MAX_WIDTH = 2560;
+const FADE_MS = 320;
+
+/** Whether to fade between two scenes. Not for colours, which follow the picker live. */
+function swapsBackdrop(a: Scene, b: Scene) {
+  if (a.theme !== b.theme || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const picture = ({ backdrop }: Scene) => (backdrop.style === "image" ? backdrop.picture : null);
+  return a.backdrop.style !== b.backdrop.style || picture(a) !== picture(b);
+}
 
 export function Stage(props: Props) {
   const { scene, frame, theme, player, side, onWake } = props;
   const { w, h } = FRAMES[frame];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const shown = useRef<{ scene: Scene; backdrop: HTMLCanvasElement } | null>(null);
   const [box, setBox] = useState<{ width: number; pixels: number } | null>(null);
 
   useEffect(() => {
@@ -56,11 +65,45 @@ export function Stage(props: Props) {
       canvas.height = height;
     }
     const ctx = canvas.getContext("2d", { alpha: false })!;
-    const backdrop = getBackdrop(scene.theme, scene.backdrop, width, height);
+    const backdrop = getBackdrop(scene, width, height);
+    const old = shown.current;
+    const now = (shown.current = { scene, backdrop });
     const draw = (state: Parameters<typeof renderScene>[2]) =>
-      renderScene(ctx, scene, state, width / scene.frame.w, backdrop);
-    draw(player.state);
-    return player.onFrame(draw);
+      renderScene(ctx, scene, state, width / scene.frame.w, now.backdrop);
+    const stop = player.onFrame(draw);
+
+    if (!old || old.backdrop.width !== width || old.backdrop.height !== height || !swapsBackdrop(old.scene, scene)) {
+      draw(player.state);
+      return stop;
+    }
+
+    // Faded here rather than with a view transition, which would swallow
+    // clicks while it runs and close the panel the backdrop is picked from.
+    const blend = document.createElement("canvas");
+    blend.width = width;
+    blend.height = height;
+    const mix = blend.getContext("2d")!;
+    const start = performance.now();
+    let raf = 0;
+    const step = (time: number) => {
+      const t = Math.max(0, (time - start) / FADE_MS);
+      if (t < 1) {
+        mix.globalAlpha = 1;
+        mix.drawImage(old.backdrop, 0, 0);
+        mix.globalAlpha = t;
+        mix.drawImage(backdrop, 0, 0);
+        now.backdrop = blend;
+        raf = requestAnimationFrame(step);
+      } else {
+        now.backdrop = backdrop;
+      }
+      draw(player.state);
+    };
+    step(start);
+    return () => {
+      cancelAnimationFrame(raf);
+      stop();
+    };
   }, [scene, box, player]);
 
   return (

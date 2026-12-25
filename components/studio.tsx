@@ -7,14 +7,16 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { flushSync } from "react-dom";
 import { cleanCode } from "@/lib/clean";
 import { detectLanguage } from "@/lib/detect";
-import { CODE_FONTS, loadFonts, UI_FONT, type FontId } from "@/lib/fonts";
+import type { FontId } from "@/lib/font-names";
+import { CODE_FONTS, loadFonts, UI_FONT } from "@/lib/fonts";
 import { loadHighlighter, themeColors, tokenize } from "@/lib/highlight";
 import { languageFromFilename, type LangId } from "@/lib/languages";
 import { countChanges } from "@/lib/morph";
+import { openPicture, restorePicture, savePicture, type Picture } from "@/lib/picture";
 import { Player, type Mode, type Side } from "@/lib/player";
 import { DEFAULTS, fromSample, restore, save, type Look, type Project, type Saved } from "@/lib/project";
 import { SAMPLES } from "@/lib/samples";
-import { buildScene, forgetMetrics, type Scene } from "@/lib/scene";
+import { buildScene, forgetMetrics, type Backdrop, type Scene } from "@/lib/scene";
 import { getTheme, type ThemeId } from "@/lib/themes";
 import { Dock } from "./dock";
 import { ExportButton } from "./export-button";
@@ -71,6 +73,16 @@ function useAssets(lang: LangId, theme: ThemeId, font: FontId, live: boolean) {
   return { assets, failed };
 }
 
+/** The backdrop image. Undefined until storage has been checked for one. */
+function usePicture(live: boolean) {
+  const [picture, setPicture] = useState<Picture | null>();
+  useEffect(() => {
+    // An image picked in the meantime wins over the saved one.
+    if (live) restorePicture().then((saved) => setPicture((now) => now ?? saved));
+  }, [live]);
+  return [picture, setPicture] as const;
+}
+
 function Workspace({ live }: { live: boolean }) {
   const [{ project, look }, setSaved] = useState<Saved>(() => (live ? restore() : DEFAULTS));
   const [player] = useState(() => new Player());
@@ -80,12 +92,23 @@ function Workspace({ live }: { live: boolean }) {
   const [undo, setUndo] = useState<Project | null>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
+  const [picture, setPicture] = usePicture(live);
+  // The saved image can go missing, for instance when site data is cleared.
+  const style = look.backdrop === "image" && picture === null ? DEFAULTS.look.backdrop : look.backdrop;
+
   const patchProject = (patch: Partial<Project>) =>
     setSaved((s) => ({ ...s, project: { ...s.project, ...patch } }));
   const patchLook = (patch: Partial<Look>) => {
     const apply = () => setSaved((s) => ({ ...s, look: { ...s.look, ...patch } }));
-    if (patch.frame || patch.backdrop) withFade(apply);
+    if (patch.frame) withFade(apply);
     else apply();
+  };
+
+  const pickImage = async (file: File) => {
+    const next = await openPicture(file);
+    setPicture(next);
+    patchLook({ backdrop: "image" });
+    void savePicture(file);
   };
 
   const detected = useMemo(
@@ -100,12 +123,19 @@ function Workspace({ live }: { live: boolean }) {
   );
 
   const { before, after, filename } = project;
-  const { frame, backdrop, easing, titleBar, lineNumbers, diffColors, hold, morph, loopBack } = look;
+  const { frame, color, gradientFrom, gradientTo, easing, titleBar, lineNumbers, diffColors, hold, morph, loopBack } = look;
+  // Null while the saved image is still loading.
+  const backdrop = useMemo<Backdrop | null>(() => {
+    if (style === "color") return { style, color };
+    if (style === "gradient") return { style, from: gradientFrom, to: gradientTo };
+    if (style === "image") return picture ? { style, picture } : null;
+    return { style };
+  }, [style, color, gradientFrom, gradientTo, picture]);
   // Tokenised apart, so typing on one side doesn't redo the other.
   const beforeTokens = useMemo(() => assets && tokenize(before, assets.lang, assets.theme), [assets, before]);
   const afterTokens = useMemo(() => assets && tokenize(after, assets.lang, assets.theme), [assets, after]);
   const scene = useMemo<Scene | null>(() => {
-    if (!assets || !beforeTokens || !afterTokens) return null;
+    if (!assets || !beforeTokens || !afterTokens || !backdrop) return null;
     const { theme, font } = assets;
     return buildScene({
       before: beforeTokens,
@@ -238,7 +268,7 @@ function Workspace({ live }: { live: boolean }) {
       <div className="flex h-dvh min-h-[560px] flex-col">
         <header className="flex h-[60px] shrink-0 items-center gap-2.5 px-4 sm:px-6">
           <Logo />
-          <h1 className="text-[17px] font-semibold tracking-[-0.02em]">Abracadiff</h1>
+          <h1 className="text-[17px] font-semibold tracking-[-0.02em]">KeyDiffs</h1>
           <p className="mt-0.5 ml-1.5 hidden text-soft md:block">Turn a code diff into a video</p>
           <div className="ml-auto flex items-center gap-2">
             <Examples onPick={loadSample} />
@@ -291,8 +321,10 @@ function Workspace({ live }: { live: boolean }) {
               </div>
               <div className="mx-2.5 h-px bg-line" />
               <Dock
-                look={look}
+                look={{ ...look, backdrop: style }}
                 onLook={patchLook}
+                picture={picture ?? null}
+                onImage={pickImage}
                 lang={project.lang}
                 detected={detected}
                 onLang={(lang) => patchProject({ lang })}

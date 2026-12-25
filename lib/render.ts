@@ -1,6 +1,6 @@
 import { hexToRgb, mix } from "./color";
 import type { Token } from "./morph";
-import { windowHeight, type BackdropId, type Mark, type Scene } from "./scene";
+import { cover, windowHeight, type Backdrop, type Mark, type Scene } from "./scene";
 import { getTheme, type ThemeId } from "./themes";
 import {
   EASINGS,
@@ -247,24 +247,56 @@ function drawMarks(
 const backdrops = new Map<string, HTMLCanvasElement>();
 
 /** Backdrops never move, so each one is painted once per size and reused. */
-export function getBackdrop(theme: ThemeId, style: BackdropId, w: number, h: number, grain = true) {
-  const key = `${theme}/${style}/${w}x${h}/${grain}`;
+export function getBackdrop({ theme, backdrop }: Pick<Scene, "theme" | "backdrop">, w: number, h: number, grain = true) {
+  const key = `${theme}/${describe(backdrop)}/${w}x${h}/${grain}`;
   const found = backdrops.get(key);
   if (found) return found;
-  const canvas = paintBackdrop(theme, style, w, h, grain);
+  const canvas = paintBackdrop(theme, backdrop, w, h, grain);
   backdrops.set(key, canvas);
   if (backdrops.size > 6) backdrops.delete(backdrops.keys().next().value!);
   return canvas;
 }
 
-function paintBackdrop(id: ThemeId, style: BackdropId, w: number, h: number, grain: boolean) {
+function describe(backdrop: Backdrop) {
+  switch (backdrop.style) {
+    case "color":
+      return backdrop.color;
+    case "gradient":
+      return `${backdrop.from}-${backdrop.to}`;
+    case "image":
+      return `image-${backdrop.picture.id}`;
+    default:
+      return backdrop.style;
+  }
+}
+
+function paintBackdrop(id: ThemeId, backdrop: Backdrop, w: number, h: number, grain: boolean) {
   const theme = getTheme(id);
   const canvas = makeCanvas(w, h);
   const ctx = canvas.getContext("2d")!;
 
-  if (style === "plain") {
-    ctx.fillStyle = theme.base;
+  const { style } = backdrop;
+
+  if (style === "plain" || style === "color" || style === "image") {
+    // Under an image too, since it might be see-through.
+    ctx.fillStyle = style === "color" ? backdrop.color : theme.base;
     ctx.fillRect(0, 0, w, h);
+    if (style === "image") {
+      const { canvas: picture } = backdrop.picture;
+      const crop = cover(picture.width, picture.height, w, h);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(picture, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h);
+    }
+    return canvas;
+  }
+
+  if (style === "gradient") {
+    const sweep = ctx.createLinearGradient(0, 0, w, h);
+    sweep.addColorStop(0, backdrop.from);
+    sweep.addColorStop(1, backdrop.to);
+    ctx.fillStyle = sweep;
+    ctx.fillRect(0, 0, w, h);
+    if (grain) drawGrain(ctx, w, h);
     return canvas;
   }
 
@@ -293,10 +325,7 @@ function paintBackdrop(id: ThemeId, style: BackdropId, w: number, h: number, gra
   if (style === "glow") ctx.drawImage(mesh, 0, 0, w, h);
   else drawPleats(ctx, mesh, w, h, theme.mode === "dark");
 
-  if (grain) {
-    ctx.fillStyle = ctx.createPattern(getGrain(), "repeat")!;
-    ctx.fillRect(0, 0, w, h);
-  }
+  if (grain) drawGrain(ctx, w, h);
   return canvas;
 }
 
@@ -324,6 +353,11 @@ function drawPleats(ctx: Ctx, mesh: HTMLCanvasElement, w: number, h: number, dar
     ctx.fillStyle = fold;
     ctx.fillRect(x0, 0, strip, h);
   }
+}
+
+function drawGrain(ctx: Ctx, w: number, h: number) {
+  ctx.fillStyle = ctx.createPattern(getGrain(), "repeat")!;
+  ctx.fillRect(0, 0, w, h);
 }
 
 let grainTile: HTMLCanvasElement | null = null;

@@ -1,4 +1,5 @@
 import { Fira_Code, Geist_Mono, IBM_Plex_Mono, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { FONT_NAMES, type FontId } from "./font-names";
 
 export const ui = Instrument_Sans({ subsets: ["latin"], variable: "--font-ui" });
 
@@ -10,16 +11,11 @@ const fira = Fira_Code({ subsets: ["latin"], preload: false });
 export const UI_FONT = ui.style.fontFamily;
 
 export const CODE_FONTS = {
-  jetbrains: { name: "JetBrains Mono", family: jetbrains.style.fontFamily },
-  geist: { name: "Geist Mono", family: geist.style.fontFamily },
-  plex: { name: "IBM Plex Mono", family: plex.style.fontFamily },
-  fira: { name: "Fira Code", family: fira.style.fontFamily },
-} as const;
-
-export type FontId = keyof typeof CODE_FONTS;
-
-export const isFontId = (id: unknown): id is FontId =>
-  typeof id === "string" && Object.hasOwn(CODE_FONTS, id);
+  jetbrains: { name: FONT_NAMES.jetbrains, family: jetbrains.style.fontFamily },
+  geist: { name: FONT_NAMES.geist, family: geist.style.fontFamily },
+  plex: { name: FONT_NAMES.plex, family: plex.style.fontFamily },
+  fira: { name: FONT_NAMES.fira, family: fira.style.fontFamily },
+} as const satisfies Record<FontId, { name: string; family: string }>;
 
 /** Canvas text silently falls back if a font isn't in memory yet. */
 export async function loadFonts(id: FontId) {

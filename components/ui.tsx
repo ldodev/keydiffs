@@ -10,7 +10,8 @@ import {
   ToggleGroup,
   Tooltip as RadixTooltip,
 } from "radix-ui";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { parseHex } from "@/lib/color";
 
 export function Tooltip({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
@@ -102,6 +103,7 @@ export function Choices<T extends string>({
   value,
   onChange,
   options,
+  columns,
   className,
   itemClassName,
 }: {
@@ -109,6 +111,8 @@ export function Choices<T extends string>({
   value: T;
   onChange: (value: T) => void;
   options: readonly { id: T; content: ReactNode; label?: string }[];
+  /** Wraps onto more rows. Without it, everything sits on one. */
+  columns?: number;
   className?: string;
   itemClassName?: string;
 }) {
@@ -118,7 +122,8 @@ export function Choices<T extends string>({
       aria-label={label}
       value={value}
       onValueChange={(next) => next && onChange(next as T)}
-      className={clsx("grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-raised p-1", className)}
+      className={clsx("grid gap-1 rounded-xl bg-raised p-1", !columns && "auto-cols-fr grid-flow-col", className)}
+      style={columns ? { gridTemplateColumns: `repeat(${columns}, 1fr)` } : undefined}
     >
       {options.map((option) => (
         <ToggleGroup.Item
@@ -166,6 +171,51 @@ export function Slider({
         className="block size-4 rounded-full border-[3px] border-ink bg-surface shadow-[0_0_0_3px_var(--surface)] transition-transform hover:scale-110"
       />
     </RadixSlider.Root>
+  );
+}
+
+/** A swatch that opens the system picker, beside a hex code you can paste over. */
+export function ColorInput({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  // What's being typed, which isn't always a colour yet.
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <div className="flex h-10 min-w-0 grow basis-0 items-center gap-2 rounded-xl bg-raised px-2">
+      <span
+        className="relative size-6 shrink-0 rounded-md shadow-[inset_0_0_0_1px_rgb(127_127_127/0.35)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+        style={{ background: value }}
+      >
+        <input
+          type="color"
+          aria-label={label}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
+        />
+      </span>
+      <input
+        aria-label={`${label} hex code`}
+        value={draft ?? value}
+        spellCheck={false}
+        autoComplete="off"
+        maxLength={9}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const hex = parseHex(e.target.value);
+          if (hex) onChange(hex);
+        }}
+        onBlur={() => setDraft(null)}
+        className="w-full min-w-0 rounded-md bg-transparent px-1 py-0.5 tabular-nums"
+      />
+    </div>
   );
 }
 
