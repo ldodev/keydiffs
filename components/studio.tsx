@@ -18,6 +18,7 @@ import { DEFAULTS, fromSample, restore, save, type Look, type Project, type Save
 import { SAMPLES } from "@/lib/samples";
 import { buildScene, forgetMetrics, type Backdrop, type Scene } from "@/lib/scene";
 import { getTheme, type ThemeId } from "@/lib/themes";
+import { Command } from "./command";
 import { Dock } from "./dock";
 import { ExportButton } from "./export-button";
 import { Links } from "./links";
@@ -267,10 +268,12 @@ function Workspace({ live }: { live: boolean }) {
   return (
     <RadixTooltip.Provider delayDuration={250} skipDelayDuration={400}>
       <div className="flex h-dvh min-h-[560px] flex-col">
-        <header className="flex h-[60px] shrink-0 items-center gap-2.5 px-4 sm:px-6">
+        <header className="relative flex h-[60px] shrink-0 items-center gap-2.5 px-4 sm:px-6">
           <Logo />
           <h1 className="text-[17px] font-semibold tracking-[-0.02em]">KeyDiffs</h1>
           <p className="mt-0.5 ml-1.5 hidden text-soft md:block">Turn a code diff into a video</p>
+          {/* In the middle, or just left of it when the links would open into it. */}
+          <Command className="absolute left-[min(50%,100%-548px)] hidden -translate-x-1/2 lg:flex" />
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <Links />
             <Examples onPick={loadSample} />

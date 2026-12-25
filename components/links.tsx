@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import luke from "./luke.jpg";
 
 /** Everything in a link moves on this one clock, so its parts stay together. */
-const GLIDE = "duration-[450ms] ease-[cubic-bezier(0.35,0.1,0.2,1)]";
+export const GLIDE = "duration-[450ms] ease-[cubic-bezier(0.35,0.1,0.2,1)]";
 
 const LINK =
   "group h-9 items-center rounded-[10px] px-0.5 sm:px-1.5 font-medium text-soft transition-colors duration-300 hover:bg-hover hover:text-ink focus-visible:text-ink";
