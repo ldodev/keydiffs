@@ -14,6 +14,7 @@ import { buildScene, FRAMES, type Backdrop, type FrameId } from "../../lib/scene
 import { THEMES, type ThemeId } from "../../lib/themes";
 import { EASINGS, type EasingId, type Timing } from "../../lib/timeline";
 import { UI_FONT } from "./canvas";
+import { expandHome } from "./home";
 
 /** The same starting point and limits as the app. */
 const { look } = DEFAULTS;
@@ -121,7 +122,7 @@ async function readGit({ file, from, to, repo = process.cwd(), from_lines, to_li
   // `--end-of-options` and `--` stop a ref or a path from being read as a flag.
   const git = async (...args: string[]) => {
     try {
-      return (await run("git", ["-C", repo, ...args], { maxBuffer: 1 << 26 })).stdout;
+      return (await run("git", ["-C", expandHome(repo), ...args], { maxBuffer: 1 << 26 })).stdout;
     } catch (error) {
       throw new Error((error as { stderr?: string }).stderr?.trim() || (error as Error).message);
     }

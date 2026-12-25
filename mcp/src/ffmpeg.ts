@@ -4,12 +4,13 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { expandHome } from "./home";
 
 const run = promisify(execFile);
 
 /** Desktop apps on a Mac don't see Homebrew's folder, so it's tried by name. */
 const PLACES = process.env.FFMPEG_PATH
-  ? [process.env.FFMPEG_PATH]
+  ? [expandHome(process.env.FFMPEG_PATH)]
   : ["ffmpeg", "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"];
 
 /** Best first. Fedora's own ffmpeg only has the second. */
