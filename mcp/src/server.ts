@@ -10,6 +10,7 @@ import { totalDuration, type RenderState } from "../../lib/timeline";
 import { makeCanvas } from "./canvas";
 import { compose, input, type Input } from "./diff";
 import { createPainter, encodeGif, encodeMp4 } from "./encode";
+import { expandHome } from "./home";
 import playerHtml from "virtual:player";
 
 const PLAYER = "ui://keydiffs/player.html";
@@ -84,7 +85,7 @@ async function render(args: Input & { format: "mp4" | "gif"; size: "small" | "me
   const file = await queued(signal, () => encode({ scene, timing, size: args.size, signal, onProgress }));
 
   const base = composed.filename.replace(/\.\w+$/, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "") || "keydiffs";
-  const wanted = args.output_path ? resolve(args.output_path) : join(tmpdir(), "keydiffs", `${base}${ext}`);
+  const wanted = args.output_path ? resolve(expandHome(args.output_path)) : join(tmpdir(), "keydiffs", `${base}${ext}`);
   const path = await save(wanted, file.bytes);
   const uri = `keydiffs://renders/${renders.size + 1}${ext}`;
   renders.set(uri, { path, mimeType: file.mimeType });

@@ -78,6 +78,28 @@ test("saves a GIF, serves it back, and never replaces a file", async () => {
   assert.deepEqual(Buffer.from(contents[0].blob, "base64"), first);
 });
 
+test("takes ~ as the home folder", async (t) => {
+  const home = mkdtempSync(join(dir, "home-"));
+  const other = await connect({ HOME: home, USERPROFILE: home });
+  t.after(() => other.close());
+  const git = { file: "a.ts", repo: "~/.." };
+  const args = { git, hold: 0.4, morph: 0.4, format: "gif", size: "small", output_path: "~/clips/out.gif" };
+  const result = await other.callTool({ name: "render_diff", arguments: args });
+  assert.ok(!result.isError, text(result));
+  assert.ok(existsSync(join(home, "clips", "out.gif")));
+  assert.equal(existsSync(join(dir, "~")), false);
+});
+
+test("finds ffmpeg through ~", { skip: !hasFfmpeg && "needs ffmpeg" }, async (t) => {
+  const home = mkdtempSync(join(dir, "home-"));
+  symlinkSync(execFileSync("sh", ["-c", "command -v ffmpeg"]).toString().trim(), join(home, "my-ffmpeg"));
+  const other = await connect({ HOME: home, USERPROFILE: home, FFMPEG_PATH: "~/my-ffmpeg" });
+  t.after(() => other.close());
+  const result = await other.callTool({ name: "render_diff", arguments: { ...code, output_path: "~/out.mp4" } });
+  assert.ok(!result.isError, text(result));
+  assert.ok(existsSync(join(home, "out.mp4")));
+});
+
 test("saves an MP4 with the right size, length and colours", { skip: !hasFfmpeg && "needs ffmpeg" }, async () => {
   const path = join(dir, "out.mp4");
   const result = await call("render_diff", { ...code, output_path: path });
