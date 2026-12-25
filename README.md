@@ -64,3 +64,7 @@ To add a theme, add an entry to `lib/themes.ts`. It sets the syntax colours, the
 ## Browser support
 
 MP4 export needs WebCodecs. If a browser can't encode H.264 it falls back to WebM, and GIF works everywhere.
+
+## Licence
+
+[MIT](LICENSE)

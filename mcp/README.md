@@ -46,3 +46,7 @@ npm test               # builds, then drives the server as a client would
 ```
 
 To publish, run `npm version patch`, then `npm publish`. It type-checks and builds first.
+
+## Licence
+
+[MIT](LICENSE)

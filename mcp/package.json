@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "description": "An MCP server that turns a code diff into a video of the old code morphing into the new",
   "keywords": ["mcp", "mcp-server", "diff", "code", "video", "gif"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/ldodev/keydiffs.git", "directory": "mcp" },
   "type": "module",
   "bin": { "keydiffs": "dist/server.js" },
   "files": ["dist"],
