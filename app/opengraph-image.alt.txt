@@ -1,0 +1,1 @@
+Abracadiff: turn a code diff into a video. A code window glows green where new lines have just arrived.
