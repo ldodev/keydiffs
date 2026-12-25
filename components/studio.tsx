@@ -276,7 +276,7 @@ function Workspace({ live }: { live: boolean }) {
               href="https://docs.keydiffs.com"
               target="_blank"
               rel="noreferrer"
-              className="flex h-9 items-center rounded-[10px] px-3 font-medium text-soft transition-colors hover:bg-hover hover:text-ink"
+              className="hidden h-9 items-center rounded-[10px] px-3 font-medium text-soft transition-colors hover:bg-hover hover:text-ink sm:flex"
             >
               Docs
             </a>
