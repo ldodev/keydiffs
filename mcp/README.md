@@ -2,6 +2,8 @@
 
 Lets an AI agent turn a code change into a video or GIF of the old code morphing into the new. It runs on your machine and has no backend. Your agent sees the code and a preview picture, as it would with any tool.
 
+The [docs](https://keydiffs.com/docs/agents/overview) cover every app, option and theme.
+
 ## Adding it
 
 Claude Code:
