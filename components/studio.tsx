@@ -272,6 +272,14 @@ function Workspace({ live }: { live: boolean }) {
           <p className="mt-0.5 ml-1.5 hidden text-soft md:block">Turn a code diff into a video</p>
           <div className="ml-auto flex items-center gap-2">
             <Examples onPick={loadSample} />
+            <a
+              href="https://docs.keydiffs.com"
+              target="_blank"
+              rel="noreferrer"
+              className="flex h-9 items-center rounded-[10px] px-3 font-medium text-soft transition-colors hover:bg-hover hover:text-ink"
+            >
+              Docs
+            </a>
             <ExportButton
               scene={scene}
               timing={timing}
