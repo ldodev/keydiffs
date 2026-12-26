@@ -2,9 +2,25 @@ import { styleText } from "node:util";
 
 const title = (text: string) => styleText("bold", text);
 
+const ART = `
+██╗  ██╗███████╗██╗   ██╗██████╗ ██╗███████╗███████╗███████╗
+██║ ██╔╝██╔════╝╚██╗ ██╔╝██╔══██╗██║██╔════╝██╔════╝██╔════╝
+█████╔╝ █████╗   ╚████╔╝ ██║  ██║██║█████╗  █████╗  ███████╗
+██╔═██╗ ██╔══╝    ╚██╔╝  ██║  ██║██║██╔══╝  ██╔══╝  ╚════██║
+██║  ██╗███████╗   ██║   ██████╔╝██║██║     ██║     ███████║
+╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═════╝ ╚═╝╚═╝     ╚═╝     ╚══════╝`.trim().split("\n");
+/** Where "KEY" ends and "DIFFS" starts. */
+const SPLIT = 25;
+
+/** The name in a diff's colours. Left out of a narrow window, where wrapped lines would scramble it. */
+const banner =
+  (process.stdout.columns ?? 80) < ART[0].length
+    ? ""
+    : ART.map((line) => styleText("red", line.slice(0, SPLIT)) + styleText("green", line.slice(SPLIT))).join("\n") + "\n\n";
+
 /** What a person sees if they run this themselves. The docs have the same steps for more apps. */
 export const SETUP = `
-${title(`KeyDiffs ${VERSION}`)}
+${banner}${title(`KeyDiffs ${VERSION}`)}
 Your AI agent runs this for you, so there's nothing to do here. Add it once:
 
 ${title("Claude Code")}
