@@ -17,6 +17,7 @@ import { Player, type Mode, type Side } from "@/lib/player";
 import { DEFAULTS, fromSample, restore, save, type Look, type Project, type Saved } from "@/lib/project";
 import { SAMPLES } from "@/lib/samples";
 import { buildScene, forgetMetrics, type Backdrop, type Scene } from "@/lib/scene";
+import type { Stats } from "@/lib/stats";
 import { getTheme, type ThemeId } from "@/lib/themes";
 import { Command } from "./command";
 import { Dock } from "./dock";
@@ -30,9 +31,9 @@ import { Panel, PanelClose } from "./ui";
 const never = () => () => {};
 
 /** Server and first paint use the defaults; then saved work takes over. */
-export function Studio() {
+export function Studio({ stats }: { stats: Stats }) {
   const hydrated = useSyncExternalStore(never, () => true, () => false);
-  return <Workspace key={String(hydrated)} live={hydrated} />;
+  return <Workspace key={String(hydrated)} live={hydrated} stats={stats} />;
 }
 
 const other = (side: Side): Side => (side === "before" ? "after" : "before");
@@ -85,7 +86,7 @@ function usePicture(live: boolean) {
   return [picture, setPicture] as const;
 }
 
-function Workspace({ live }: { live: boolean }) {
+function Workspace({ live, stats }: { live: boolean; stats: Stats }) {
   const [{ project, look }, setSaved] = useState<Saved>(() => (live ? restore() : DEFAULTS));
   const [player] = useState(() => new Player());
   const mode = useSyncExternalStore(player.subscribe, player.getMode, () => "before" as Mode);
@@ -271,11 +272,11 @@ function Workspace({ live }: { live: boolean }) {
         <header className="relative flex h-[60px] shrink-0 items-center gap-2.5 px-4 sm:px-6">
           <Logo />
           <h1 className="text-[17px] font-semibold tracking-[-0.02em]">KeyDiffs</h1>
-          <p className="mt-0.5 ml-1.5 hidden text-soft md:block">Turn a code diff into a video</p>
+          <p className="mt-0.5 ml-1.5 hidden text-soft min-[900px]:block">Turn a code diff into a video</p>
           {/* In the middle, or just left of it when the links would open into it. */}
-          <Command className="absolute left-[min(50%,100%-548px)] hidden -translate-x-1/2 lg:flex" />
+          <Command className="absolute left-[min(50%,100%-664px)] hidden -translate-x-1/2 min-[1080px]:flex" />
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Links />
+            <Links stats={stats} />
             <Examples onPick={loadSample} />
             <a
               href="https://keydiffs.com/docs"

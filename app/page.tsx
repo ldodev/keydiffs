@@ -1,5 +1,6 @@
 import { Studio } from "@/components/studio";
+import { getStats } from "@/lib/stats";
 
-export default function Home() {
-  return <Studio />;
+export default async function Home() {
+  return <Studio stats={await getStats()} />;
 }

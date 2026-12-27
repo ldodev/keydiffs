@@ -1,7 +1,8 @@
-import { GithubIcon, NewTwitterIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { GithubIcon, NewTwitterIcon, NpmIcon, StarIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import type { Stats } from "@/lib/stats";
 import luke from "./luke.jpg";
 
 /** Everything in a link moves on this one clock, so its parts stay together. */
@@ -11,10 +12,10 @@ const LINK =
   "group h-9 items-center rounded-[10px] px-0.5 sm:px-1.5 font-medium text-soft transition-colors duration-300 hover:bg-hover hover:text-ink focus-visible:text-ink";
 
 /**
- * Who made this, and the code. Pointing at one plays a small diff: what was
+ * Who made this, the code, and the package. Pointing at one plays a small diff: what was
  * there leaves in red, what's new arrives in green, and the name slides out.
  */
-export function Links() {
+export function Links({ stats: { stars, downloads } }: { stats: Stats }) {
   return (
     <div className="flex items-center">
       <a href="https://x.com/luke_o" target="_blank" rel="noreferrer" aria-label="@luke_o on X" className={`flex ${LINK}`}>
@@ -25,14 +26,43 @@ export function Links() {
         href="https://github.com/ldodev/keydiffs"
         target="_blank"
         rel="noreferrer"
-        aria-label="KeyDiffs on GitHub"
+        aria-label={`KeyDiffs on GitHub${stars === null ? "" : `, ${plural(stars, "star")}`}`}
         // The smallest phones only have room for one.
         className={`hidden min-[350px]:flex ${LINK}`}
       >
-        <Swap />
+        <Swap icon={GithubIcon} />
         <Name width={54}>GitHub</Name>
+        {stars !== null && (
+          <Count>
+            {compact.format(stars)}
+            <HugeiconsIcon icon={StarIcon} size={12} strokeWidth={2} />
+          </Count>
+        )}
+      </a>
+      <a
+        href="https://www.npmjs.com/package/keydiffs"
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`KeyDiffs on npm${downloads === null ? "" : `, ${plural(downloads, "download")} a week`}`}
+        className={`hidden md:flex ${LINK}`}
+      >
+        <Swap icon={NpmIcon} />
+        <Name width={38}>npm</Name>
+        {downloads !== null && <Count>{compact.format(downloads)}/wk</Count>}
       </a>
     </div>
+  );
+}
+
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const plural = (n: number, word: string) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
+
+/** Always showing, unlike the name. Screen readers get it from the link's label. */
+function Count({ children }: { children: ReactNode }) {
+  return (
+    <span aria-hidden className="flex items-center gap-1 pr-1 text-xs whitespace-nowrap tabular-nums max-sm:hidden">
+      {children}
+    </span>
   );
 }
 
@@ -67,8 +97,8 @@ function Face() {
   );
 }
 
-function Swap() {
-  const icon = <HugeiconsIcon icon={GithubIcon} size={18} strokeWidth={1.8} />;
+function Swap({ icon: shape }: { icon: IconSvgElement }) {
+  const icon = <HugeiconsIcon icon={shape} size={18} strokeWidth={1.8} />;
   const move = `transition-[translate,color] ${GLIDE}`;
   return (
     <span aria-hidden className="grid h-8 w-6 shrink-0 place-items-center overflow-hidden *:[grid-area:1/1]">
